@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioScan &amp; BLAST Studio — Text/Image to GenBank &amp; BLAST</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- ======================== Header ======================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 15c6.667-6 13.333 0 20-6"/>
+            <path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/>
+            <path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/>
+            <path d="m17 6-2.5-2.5"/>
+            <path d="m14 8-1-1"/>
+            <path d="m7 18 2.5 2.5"/>
+            <path d="m3.5 14.5.5.5"/>
+            <path d="m20 9 .5.5"/>
+            <path d="m6.5 12.5 1 1"/>
+            <path d="m16.5 10.5 1 1"/>
+          </svg>
+        </div>
+        <div>
+          <h1>BioScan &amp; BLAST Studio</h1>
+          <p>Input &rarr; Translate &amp; Clean Tokens &rarr; Keywords &rarr; All GenBank Data &rarr; BLAST Matches</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-sm" id="btnOpenSettings" title="API Key &amp; Engine Settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </button>
+        <button class="btn btn-icon" id="btnThemeToggle" title="Toggle Dark/Light Theme" aria-label="Toggle theme">
+          <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================== Guided 5-Step Bar ======================== -->
+  <nav class="stepper-wrap" aria-label="Workflow steps">
+    <div class="stepper">
+      <button class="step-btn active" data-step="1">
+        <span class="step-num">1</span>
+        <span class="step-text"><strong>Input Data</strong><small>Text or Image OCR</small></span>
+      </button>
+      <button class="step-btn" data-step="2" disabled>
+        <span class="step-num">2</span>
+        <span class="step-text"><strong>Translate &amp; Clean</strong><small>Remove vowels &amp; fillers</small></span>
+      </button>
+      <button class="step-btn" data-step="3" disabled>
+        <span class="step-num">3</span>
+        <span class="step-text"><strong>Select Keyword</strong><small>Species &amp; scientific terms</small></span>
+      </button>
+      <button class="step-btn" data-step="4" disabled>
+        <span class="step-num">4</span>
+        <span class="step-text"><strong>GenBank Data</strong><small>All 8 NCBI databases</small></span>
+      </button>
+      <button class="step-btn" data-step="5" disabled>
+        <span class="step-num">5</span>
+        <span class="step-text"><strong>BLAST Matches</strong><small>Alignments &amp; scores</small></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================== Main Workspace ======================== -->
+  <main class="main-container">
+
+    <!-- ==================== STEP 1: INPUT ==================== -->
+    <section class="step-panel active" id="step-1">
+      <div class="panel-header">
+        <div>
+          <span class="step-badge">Step 1 of 5</span>
+          <h2>Provide Text or Image Data</h2>
+          <p>Paste text in <strong>any language</strong> or upload an image (herbarium label, paper screenshot, notes). We extract text automatically and prepare it for cleaning.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" id="tabInputText" role="tab" aria-selected="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Text Input
+          </button>
+          <button class="tab-btn" id="tabInputImage" role="tab" aria-selected="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Image Input (OCR)
+          </button>
+        </div>
+
+        <!-- Text Pane -->
+        <div id="paneText">
+          <textarea id="inputText" placeholder="Paste any text in English, Hindi, Spanish, French, German, Chinese, Japanese, Arabic, Russian, etc.&#10;&#10;Example: In this field note we observed Azadirachta indica (neem), Homo sapiens, Panthera tigris, Escherichia coli, and gene markers rbcL and BRCA1..."></textarea>
+          <div class="sample-bar">
+            <span>Try a sample:</span>
+            <button class="pill-btn" data-sample="english">English Biodiversity</button>
+            <button class="pill-btn" data-sample="hindi">Hindi (Multilingual)</button>
+            <button class="pill-btn" data-sample="spanish">Spanish (Multilingual)</button>
+            <button class="pill-btn" data-sample="french">French (Multilingual)</button>
+            <button class="pill-btn" id="btnClearInput" style="margin-left:auto;">Clear</button>
+          </div>
+        </div>
+
+        <!-- Image OCR Pane -->
+        <div id="paneImage" style="display:none;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label for="ocrLangSelect" style="font-size:0.84rem;font-weight:600;color:var(--text-secondary);">OCR Language:</label>
+              <select id="ocrLangSelect">
+                <option value="eng" selected>English / Scientific Latin (eng)</option>
+                <option value="hin">Hindi / Devanagari (hin)</option>
+                <option value="spa">Spanish (spa)</option>
+                <option value="fra">French (fra)</option>
+                <option value="deu">German (deu)</option>
+                <option value="por">Portuguese (por)</option>
+                <option value="ita">Italian (ita)</option>
+                <option value="rus">Russian (rus)</option>
+                <option value="ara">Arabic (ara)</option>
+                <option value="chi_sim">Chinese Simplified (chi_sim)</option>
+                <option value="jpn">Japanese (jpn)</option>
+                <option value="kor">Korean (kor)</option>
+              </select>
+            </div>
+            <button class="pill-btn" id="btnSampleImage">Generate Sample Herbarium Image</button>
+          </div>
+
+          <div class="dropzone" id="dropzone" tabindex="0">
+            <input type="file" id="imageFileInput" accept="image/*" hidden />
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--primary);"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <strong>Drop an image here, click to browse, or paste (Ctrl+V)</strong>
+            <small>Supports PNG, JPG, WebP, BMP. Text is extracted right in your browser using Tesseract OCR.</small>
+          </div>
+
+          <div id="ocrProgressWrap" style="display:none;margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--text-secondary);">
+              <span id="ocrStatusText">Preparing OCR…</span>
+              <span id="ocrPctText">0%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="ocrProgressFill"></div></div>
+          </div>
+
+          <div class="ocr-preview-wrap" id="ocrPreviewWrap" style="display:none;">
+            <div>
+              <div class="helper-text" style="margin-bottom:6px;font-weight:600;">Uploaded Image Preview</div>
+              <img id="ocrPreviewImg" class="ocr-preview-img" alt="Uploaded specimen preview" />
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span class="helper-text" style="font-weight:600;">Extracted Text (editable)</span>
+                <span class="verified-badge" id="ocrConfBadge" style="display:none;"></span>
+              </div>
+              <textarea id="ocrResultText" style="min-height:175px;" placeholder="Extracted text will appear here…"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pipeline Options Bar -->
+      <div class="card" style="padding:15px 20px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+          <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:0.86rem;">
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="optRemoveVowels" checked /> Remove vowel-only tokens
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="optRemoveFillers" checked /> Remove fillers &amp; stopwords
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="optIncludeCommon" checked /> Map common names &rarr; scientific
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="optIncludeGenes" checked /> Catch genes &amp; markers
+            </label>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label for="sourceLangSelect" class="helper-text" style="font-weight:600;">Language:</label>
+            <select id="sourceLangSelect" style="padding:6px 10px;font-size:0.84rem;">
+              <option value="auto" selected>Auto-detect</option>
+              <option value="en">English (skip translation)</option>
+              <option value="hi">Hindi</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="pt">Portuguese</option>
+              <option value="it">Italian</option>
+              <option value="ru">Russian</option>
+              <option value="ar">Arabic</option>
+              <option value="zh">Chinese</option>
+              <option value="ja">Japanese</option>
+              <option value="ko">Korean</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-footer">
+        <span class="helper-text">Tip: Scientific names (e.g. <em>Homo sapiens</em>, <em>Azadirachta indica</em>) are preserved untouched during translation.</span>
+        <button class="btn btn-primary btn-lg" id="btnProcessInput">
+          Analyze, Translate &amp; Clean Tokens
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: TRANSLATE & CLEAN ==================== -->
+    <section class="step-panel" id="step-2">
+      <div class="panel-header">
+        <div>
+          <span class="step-badge">Step 2 of 5</span>
+          <h2>Language Conversion &amp; Token Cleaning</h2>
+          <p>Review how non-English text was converted to English and inspect every removed vowel, filler, stopword, and surviving token.</p>
+        </div>
+      </div>
+
+      <div id="langNotice"></div>
+
+      <!-- Translation Comparison (shown clearly if non-English) -->
+      <div class="card" id="translationCard" style="display:none;">
+        <div class="card-title">
+          <span>Language Conversion Step</span>
+          <span class="cat-badge" id="translationMethodBadge" style="background:var(--accent-soft);color:var(--accent);"></span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="helper-text" style="font-weight:700;margin-bottom:6px;" id="origLangLabel">Original Text</div>
+            <div id="origTextDisplay" style="background:var(--bg-muted);border-radius:9px;padding:12px;font-size:0.9rem;white-space:pre-wrap;max-height:190px;overflow-y:auto;"></div>
+          </div>
+          <div>
+            <div class="helper-text" style="font-weight:700;margin-bottom:6px;">English Converted Text (Used for Keyword Extraction)</div>
+            <div id="translatedTextDisplay" style="background:var(--primary-soft);border:1px solid rgba(15,118,110,0.2);border-radius:9px;padding:12px;font-size:0.9rem;white-space:pre-wrap;max-height:190px;overflow-y:auto;"></div>
+          </div>
+        </div>
+        <div id="preservedTermsRow" class="helper-text" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- Token Cleaning Summary Metrics -->
+      <div class="stats-row" id="cleanStatsRow"></div>
+
+      <!-- Side-by-side Token Buckets -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>Removed: Vowels &amp; Vowel-Only Tokens</span>
+            <span class="chip vowel" style="text-decoration:none;" id="vowelCountBadge">0</span>
+          </div>
+          <div class="chip-cloud" id="removedVowelsCloud"></div>
+
+          <div class="card-title" style="margin-top:18px;">
+            <span>Removed: Fillers &amp; Stopwords</span>
+            <span class="chip filler" style="text-decoration:none;" id="fillerCountBadge">0</span>
+          </div>
+          <div class="chip-cloud" id="removedFillersCloud"></div>
+
+          <div class="card-title" style="margin-top:18px;">
+            <span>Removed: Numbers &amp; Short Noise</span>
+            <span class="chip noise" style="text-decoration:none;" id="noiseCountBadge">0</span>
+          </div>
+          <div class="chip-cloud" id="removedNoiseCloud"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Kept Meaningful Tokens</span>
+            <span class="chip kept" id="keptCountBadge">0</span>
+          </div>
+          <p class="helper-text" style="margin-top:-4px;margin-bottom:10px;">These clean tokens survived filtering and were scanned for plants, animals, human species, microbes, fungi, and gene symbols.</p>
+          <div class="chip-cloud" id="keptTokensCloud" style="max-height:360px;"></div>
+        </div>
+      </div>
+
+      <div class="step-footer">
+        <button class="btn" data-goto="1">&larr; Back to Input</button>
+        <button class="btn btn-primary btn-lg" data-goto="3">
+          View Extracted Keywords
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: KEYWORDS ==================== -->
+    <section class="step-panel" id="step-3">
+      <div class="panel-header">
+        <div>
+          <span class="step-badge">Step 3 of 5</span>
+          <h2>Choose a Biological Keyword</h2>
+          <p>Click any detected scientific name, plant, animal, human species, microbe, or gene below to search <strong>all GenBank / NCBI databases</strong>.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" id="btnVerifyTaxonomy">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Verify with NCBI Taxonomy
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <div class="filter-pills" id="kwFilterPills" style="margin-bottom:0;"></div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="text" id="customKeywordInput" placeholder="Add species/gene (e.g. Panthera leo)" style="width:270px;padding:7px 11px;font-size:0.84rem;" />
+            <button class="btn btn-sm" id="btnAddCustomKeyword">+ Add</button>
+          </div>
+        </div>
+
+        <div id="verifyProgressWrap" style="display:none;margin-bottom:12px;">
+          <div class="helper-text" id="verifyStatusText">Checking NCBI Taxonomy…</div>
+          <div class="progress-bar"><div class="progress-fill" id="verifyProgressFill"></div></div>
+        </div>
+
+        <div class="kw-grid" id="kwGrid"></div>
+      </div>
+
+      <!-- Selected Keyword Sticky Callout -->
+      <div class="card" id="selectedKwBar" style="display:none;border-color:var(--primary);background:var(--primary-soft);">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <div>
+            <div class="helper-text" style="font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:0.04em;">Selected Search Token</div>
+            <div style="font-size:1.2rem;font-weight:750;" id="selectedKwTitle"></div>
+            <div class="helper-text" id="selectedKwMeta"></div>
+          </div>
+          <button class="btn btn-primary btn-lg" id="btnSearchGenBank">
+            Search All GenBank Databases
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="step-footer">
+        <button class="btn" data-goto="2">&larr; Back to Cleaning</button>
+        <span class="helper-text">Every card shows its category, confidence score, and why it was caught.</span>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4: GENBANK DATA ==================== -->
+    <section class="step-panel" id="step-4">
+      <div class="panel-header">
+        <div>
+          <span class="step-badge">Step 4 of 5</span>
+          <h2>Complete GenBank &amp; NCBI Data</h2>
+          <p>Live search across all 8 NCBI databases for <strong id="gbQueryHeading">—</strong>. Inspect full GenBank flat files, FASTA sequences, or send any record to BLAST.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="btnExportGenBankJson">Export All Data (JSON)</button>
+          <button class="btn btn-sm" data-goto="3">Change Keyword</button>
+        </div>
+      </div>
+
+      <div id="gbProgressWrap" style="display:none;margin-bottom:14px;">
+        <div class="card" style="padding:14px 18px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.84rem;">
+            <span id="gbProgressText">Searching NCBI GenBank databases…</span>
+            <span id="gbProgressCount">0 / 8</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="gbProgressFill"></div></div>
+        </div>
+      </div>
+
+      <!-- 8-Database Hit Tiles -->
+      <div class="db-grid" id="dbGrid"></div>
+
+      <!-- Active Database Records List -->
+      <div class="card">
+        <div class="card-title">
+          <span id="activeDbTitle">Nucleotide Records</span>
+          <span class="helper-text" id="activeDbQuery"></span>
+        </div>
+        <div class="record-list" id="recordList">
+          <div class="empty-state">Select a keyword in Step 3 and click <strong>Search All GenBank Databases</strong> to load live records.</div>
+        </div>
+      </div>
+
+      <div class="step-footer">
+        <button class="btn" data-goto="3">&larr; Back to Keywords</button>
+        <button class="btn btn-primary btn-lg" id="btnProceedToBlast">
+          Proceed to BLAST Matching
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 5: BLAST MATCHES ==================== -->
+    <section class="step-panel" id="step-5">
+      <div class="panel-header">
+        <div>
+          <span class="step-badge">Step 5 of 5</span>
+          <h2>BLAST Sequence Matching</h2>
+          <p>Compare the selected GenBank sequence against matching sequences to find homologs, percent identity, E-values, and pairwise alignments.</p>
+        </div>
+      </div>
+
+      <!-- Query Sequence & BLAST Controls -->
+      <div class="card">
+        <div class="card-title">
+          <span>Query Sequence &amp; Parameters</span>
+          <span id="blastQueryBadge" class="record-acc" style="margin:0;">No sequence selected</span>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div>
+            <label for="blastProgramSelect" class="helper-text" style="font-weight:700;display:block;margin-bottom:4px;">BLAST Program</label>
+            <select id="blastProgramSelect" style="width:100%;">
+              <option value="blastn" selected>blastn (Nucleotide &rarr; Nucleotide)</option>
+              <option value="blastp">blastp (Protein &rarr; Protein)</option>
+            </select>
+          </div>
+          <div>
+            <label for="blastEngineSelect" class="helper-text" style="font-weight:700;display:block;margin-bottom:4px;">Alignment Engine</label>
+            <select id="blastEngineSelect" style="width:100%;">
+              <option value="local" selected>Fast Local BLAST vs GenBank Pool (Recommended)</option>
+              <option value="ncbi-auto">Try Live NCBI BLAST (auto-fallback if CORS blocked)</option>
+            </select>
+          </div>
+          <div>
+            <label for="blastMaxHits" class="helper-text" style="font-weight:700;display:block;margin-bottom:4px;">Max Matches</label>
+            <select id="blastMaxHits" style="width:100%;">
+              <option value="10">Top 10 hits</option>
+              <option value="15" selected>Top 15 hits</option>
+              <option value="25">Top 25 hits</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <label for="blastQuerySeq" class="helper-text" style="font-weight:700;">Query FASTA (auto-filled from GenBank, or paste your own sequence)</label>
+            <span class="helper-text" id="blastSeqStatsText"></span>
+          </div>
+          <textarea id="blastQuerySeq" class="mono" style="min-height:110px;font-size:0.78rem;" placeholder=">accession description&#10;ATGCGTACGT..."></textarea>
+        </div>
+
+        <div id="blastCompWrap" style="display:none;margin-bottom:12px;">
+          <div class="comp-bar" id="blastCompBar"></div>
+          <div class="comp-legend" id="blastCompLegend"></div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-lg" id="btnRunBlast">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Run BLAST Matching
+            </button>
+            <a class="btn" id="btnOpenNcbiWebBlast" href="https://blast.ncbi.nlm.nih.gov/Blast.cgi" target="_blank" rel="noopener noreferrer">
+              Open on Official NCBI BLAST &nearr;
+            </a>
+          </div>
+          <button class="btn btn-sm" id="btnCopyQueryFasta">Copy FASTA</button>
+        </div>
+
+        <div id="blastProgressWrap" style="display:none;margin-top:14px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.83rem;color:var(--text-secondary);">
+            <span id="blastProgressText">Preparing BLAST pool…</span>
+            <span id="blastProgressPct">0%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="blastProgressFill"></div></div>
+        </div>
+      </div>
+
+      <!-- BLAST Results Area -->
+      <div id="blastResultsArea" style="display:none;">
+        <div id="blastModeNotice"></div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Graphic Distribution of Top Matches</span>
+            <span class="helper-text" id="blastSummaryMeta"></span>
+          </div>
+          <div class="blast-legend">
+            <span><i class="blast-swatch" style="background:#dc2626;"></i>&ge; 200</span>
+            <span><i class="blast-swatch" style="background:#d946ef;"></i>80&ndash;200</span>
+            <span><i class="blast-swatch" style="background:#16a34a;"></i>50&ndash;80</span>
+            <span><i class="blast-swatch" style="background:#2563eb;"></i>40&ndash;50</span>
+            <span><i class="blast-swatch" style="background:#334155;"></i>&lt; 40 (Bit Score)</span>
+          </div>
+          <div class="blast-graphic" id="blastGraphic"></div>
+
+          <div class="card-title" style="margin-top:8px;">
+            <span>Aligned Matches (Click any row to inspect alignment)</span>
+            <button class="btn btn-sm" id="btnExportBlastCsv">Export Hits (CSV)</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-sort="rank">#</th>
+                  <th data-sort="accession">Accession</th>
+                  <th data-sort="description">Description &amp; Organism</th>
+                  <th data-sort="maxScore">Max Score</th>
+                  <th data-sort="queryCoverPct">Query Cover</th>
+                  <th data-sort="eValue">E-value</th>
+                  <th data-sort="identityPct">% Identity</th>
+                  <th data-sort="subjectLength">Length</th>
+                </tr>
+              </thead>
+              <tbody id="blastHitsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-footer">
+        <button class="btn" data-goto="4">&larr; Back to GenBank Data</button>
+        <button class="btn" id="btnStartOver">Start New Analysis</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================== Full Record Modal ======================== -->
+  <div class="modal-backdrop" id="recordModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="recordModalTitle">GenBank Record</h3>
+          <div class="helper-text" id="recordModalSubtitle"></div>
+        </div>
+        <button class="btn btn-icon btn-ghost" id="btnCloseRecordModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div class="tabs" style="margin:0;">
+            <button class="tab-btn active" id="modalTabFlat">GenBank Flat File</button>
+            <button class="tab-btn" id="modalTabFasta">FASTA Sequence</button>
+          </div>
+          <div id="modalSeqStats" class="helper-text"></div>
+        </div>
+        <pre class="code-viewer" id="recordModalCode">Loading…</pre>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm" id="btnModalCopy">Copy</button>
+        <button class="btn btn-sm" id="btnModalDownload">Download File</button>
+        <button class="btn btn-sm btn-primary" id="btnModalSendBlast" style="display:none;">BLAST This Sequence &rarr;</button>
+        <button class="btn btn-sm" id="btnModalCloseFooter">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== Settings Modal ======================== -->
+  <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+    <div class="modal small">
+      <div class="modal-header">
+        <h3>Settings</h3>
+        <button class="btn btn-icon btn-ghost" id="btnCloseSettings" aria-label="Close settings">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom:14px;">
+          <label for="ncbiApiKeyInput" style="font-size:0.86rem;font-weight:700;display:block;margin-bottom:4px;">NCBI API Key (Optional)</label>
+          <input type="password" id="ncbiApiKeyInput" placeholder="Leave blank for standard public access (3 req/s)" style="width:100%;" />
+          <p class="helper-text" style="margin:6px 0 0;">Stored only in your browser's localStorage. Increases NCBI E-utilities rate limit from 3 to 10 requests/sec.</p>
+        </div>
+        <div class="notice info" style="margin:0;">
+          <div>
+            <strong>100% Privacy &amp; Transparency</strong><br />
+            Your text and images stay in your browser (OCR runs locally via Tesseract.js). Only translation (when non-English), keyword queries to NCBI GenBank, and optional BLAST requests touch public APIs.
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm" id="btnClearApiKey">Clear Key</button>
+        <button class="btn btn-sm btn-primary" id="btnSaveSettings">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== Toasts ======================== -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- ======================== Classic Scripts (Works on file:// & http://) ======================== -->
+  <script src="js/data.js"></script>
+  <script src="js/lang.js"></script>
+  <script src="js/tokenizer.js"></script>
+  <script src="js/ocr.js"></script>
+  <script src="js/genbank.js"></script>
+  <script src="js/blast.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
